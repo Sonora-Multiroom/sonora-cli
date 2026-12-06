@@ -10,7 +10,7 @@
       "name": "AGPL-3.0",
       "url": "https://www.gnu.org/licenses/agpl-3.0.html"
     },
-    "version": "0.1.35"
+    "version": "0.1.36"
   },
   "servers": [
     {
@@ -1016,7 +1016,7 @@
             }
           },
           "422": {
-            "description": "Route creation failed",
+            "description": "Route creation failed. When the input's link could not be resolved, the body carries a reason naming why (see the reason field)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1194,27 +1194,7 @@
             }
           },
           "422": {
-            "description": "Route creation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "URI unreachable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Upstream service unavailable",
+            "description": "Route creation failed. When the link could not be resolved, the body carries a reason (INVALID_INPUT, UNSUPPORTED_RESOURCE, PRIVATE_RESOURCE, BLOCKED_RESOURCE, UPSTREAM_AUTH_FAILED, UPSTREAM_UNAVAILABLE, UPSTREAM_PROTOCOL_ERROR) and the detail ends with a short explanation. A newer replacing playback requested after this one also answers 422, with no reason",
             "content": {
               "application/json": {
                 "schema": {
@@ -2813,7 +2793,7 @@
               "string",
               "null"
             ],
-            "description": "Why a request was refused with 409; present on route admission and input errors. ROUTE_LIMIT_REACHED: a target output already holds the most routes it may. INPUT_ALREADY_ON_OUTPUT: the input already plays on a target output through another route. INPUT_DISABLED: the input is disabled. OUTPUT_DISABLED: the target output is disabled. GROUP_DISABLED: the target group is disabled. ALL_MEMBERS_DISABLED: every member of the target group is disabled. ROUTE_CHANGING_OUTPUTS: the route is still adding an output, so it cannot be transferred yet; transient, retry shortly. INPUT_UNPLAYABLE: the stored input's link has no handler or resolver, for example because its extension is not running; retry once it is back. INPUT_ID_TAKEN: another input, configured, kept, unplayable or unreadable in the store, already has the id. INPUT_STORE_FULL: the store already keeps the most inputs it may. More reasons may be added: treat an unknown one as a generic conflict.",
+            "description": "Why a request was refused with 409, or why a link could not be played with 422; present on route admission, input errors and failed link resolution. For 422: INVALID_INPUT: the link is malformed. UNSUPPORTED_RESOURCE: nothing can play that kind of link. PRIVATE_RESOURCE: the content is private. BLOCKED_RESOURCE: the content is blocked, for example by region. UPSTREAM_AUTH_FAILED: the service refused the hub's credentials. UPSTREAM_UNAVAILABLE: the service could not be reached. UPSTREAM_PROTOCOL_ERROR: the service answered something the hub did not understand. For 409: ROUTE_LIMIT_REACHED: a target output already holds the most routes it may. INPUT_ALREADY_ON_OUTPUT: the input already plays on a target output through another route. INPUT_DISABLED: the input is disabled. OUTPUT_DISABLED: the target output is disabled. GROUP_DISABLED: the target group is disabled. ALL_MEMBERS_DISABLED: every member of the target group is disabled. ROUTE_CHANGING_OUTPUTS: the route is still adding an output, so it cannot be transferred yet; transient, retry shortly. INPUT_UNPLAYABLE: the stored input's link has no handler or resolver, for example because its extension is not running; retry once it is back. INPUT_ID_TAKEN: another input, configured, kept, unplayable or unreadable in the store, already has the id. INPUT_STORE_FULL: the store already keeps the most inputs it may. More reasons may be added: treat an unknown one as a generic conflict.",
             "examples": [
               "ROUTE_LIMIT_REACHED"
             ]
