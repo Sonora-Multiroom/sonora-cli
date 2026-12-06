@@ -342,7 +342,7 @@ it upper-cased; any other value is a usage error (exit 2) and sends nothing. Joi
 | 4 | network error — hub unreachable, timed out, or (for TTS and radio commands) not serving this API |
 | 5 | resource not found (including TTS `PROVIDER_NOT_FOUND` and an unknown radio station UUID) |
 | 6 | validation error (rejected request, including TTS `INVALID_REQUEST` and a radio request the hub rejects) |
-| 8 | route operation failed (422) |
+| 8 | route operation failed (422); for a link that could not be resolved the message ends with what to do: correct the link, it cannot be played, or try again later (HUB-042) |
 | 9 | audio source unreachable (502); for radio, the catalogue gave an unusable answer |
 | 10 | service temporarily unavailable (503, including TTS provider timeout/rate-limit/error); for radio, the catalogue is unavailable, with the delay to wait |
 | 11 | input not found (route commands) |

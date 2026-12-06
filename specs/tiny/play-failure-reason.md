@@ -1,8 +1,8 @@
 # TinySpec: Adopt the play failure reason (HUB-042, API 0.1.36)
 
-**Branch**: feat/play-failure-reason-hub-042 (not created yet; work is on `main`)
+**Branch**: feat/play-failure-reason-hub-042
 **Date**: 2026-12-06
-**Status**: draft
+**Status**: implemented, not released
 **Complexity**: small
 
 ## What
@@ -46,20 +46,20 @@ Origin: hub backlog `clients-adopt-play-failure-reason.md`; contract
 3. Add exported reason constants to `hub/errors.go` with godoc (public package, VII) and the 422
    branch of `ClassifyError`.
 4. Run `gofmt -l .`, `go vet ./...`, `go test ./...`.
-5. README and changelog entry; then the release tag and the `sonora-mcp` bump follow separately.
+5. README; the changelog entry comes with tinyspec-archive; then the release tag and the `sonora-mcp` bump follow separately.
 
 ## Tasks
 
-- [ ] Contract and unit tests for the 422 reasons (red first)
-- [ ] Re-fetch and review `api/openapi.json` (0.1.36)
-- [ ] Reason constants and 422 messages in `hub/errors.go`
-- [ ] README and changelog
-- [ ] `gofmt`, `go vet`, `go test ./...` clean
+- [x] Contract and unit tests for the 422 reasons (red first)
+- [x] Re-fetch and review `api/openapi.json` (0.1.36)
+- [x] Reason constants and 422 messages in `hub/errors.go`
+- [x] README (the changelog entry comes with tinyspec-archive)
+- [x] `gofmt`, `go vet`, `go test ./...` clean
 
 ## Done When
 
-- [ ] All tasks checked off
-- [ ] Tests pass, no lint errors
+- [x] All tasks checked off
+- [x] Tests pass, no lint errors
 - [ ] Live check (read-only, with the user's permission) that a 422 on an unplayable link shows the hint;
       never a request that plays audio
 

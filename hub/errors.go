@@ -125,6 +125,42 @@ const (
 	ReasonInputStoreFull = "INPUT_STORE_FULL"
 )
 
+// The 422 reasons HUB-042 (hub 0.1.36) added for a link that could not be
+// resolved, on play and on a route start. A 422 without a reason, or with a
+// value not listed here, is a general failure.
+const (
+	// ReasonInvalidInput: the link is malformed. Correct it.
+	ReasonInvalidInput = "INVALID_INPUT"
+	// ReasonUnsupportedResource: the link names something the hub cannot play.
+	// Correct it.
+	ReasonUnsupportedResource = "UNSUPPORTED_RESOURCE"
+	// ReasonPrivateResource: the resource is private. It cannot be played.
+	ReasonPrivateResource = "PRIVATE_RESOURCE"
+	// ReasonBlockedResource: the resource is blocked. It cannot be played.
+	ReasonBlockedResource = "BLOCKED_RESOURCE"
+	// ReasonUpstreamAuthFailed: the source refused the hub's credentials. Try later.
+	ReasonUpstreamAuthFailed = "UPSTREAM_AUTH_FAILED"
+	// ReasonUpstreamUnavailable: the source did not answer. Try later.
+	ReasonUpstreamUnavailable = "UPSTREAM_UNAVAILABLE"
+	// ReasonUpstreamProtocolError: the source answered in a way the hub could
+	// not use. Try later.
+	ReasonUpstreamProtocolError = "UPSTREAM_PROTOCOL_ERROR"
+)
+
+// resolutionHint is what a person can do about a 422 with one of the HUB-042
+// reasons; it is empty for any other reason.
+func resolutionHint(reason string) string {
+	switch reason {
+	case ReasonInvalidInput, ReasonUnsupportedResource:
+		return "correct the link"
+	case ReasonPrivateResource, ReasonBlockedResource:
+		return "this link cannot be played"
+	case ReasonUpstreamAuthFailed, ReasonUpstreamUnavailable, ReasonUpstreamProtocolError:
+		return "try again later"
+	}
+	return ""
+}
+
 // IsTransientConflict reports whether err is a 409 route refusal that clears without
 // any change of state (today only ReasonRouteChangingOutputs). It is false for every
 // other error, including other 409 refusals.
@@ -245,6 +281,9 @@ func ClassifyError(err error) (class ErrorClass, friendlyMsg string) {
 		case 422:
 			if msg == "" {
 				msg = "route creation failed"
+			}
+			if hint := resolutionHint(apiErr.Reason); hint != "" {
+				msg += "; " + hint
 			}
 			return ClassRouteFailed, msg
 		case 502:
