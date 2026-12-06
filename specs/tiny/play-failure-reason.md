@@ -2,7 +2,7 @@
 
 **Branch**: feat/play-failure-reason-hub-042
 **Date**: 2026-12-06
-**Status**: implemented, not released
+**Status**: done (not released)
 **Complexity**: small
 
 ## What
@@ -60,7 +60,7 @@ Origin: hub backlog `clients-adopt-play-failure-reason.md`; contract
 
 - [x] All tasks checked off
 - [x] Tests pass, no lint errors
-- [ ] Live check (read-only, with the user's permission) that a 422 on an unplayable link shows the hint;
+- [x] Live check on 2026-12-06 (hub 0.1.36, `office` output, read-only: no route or input created): a link that failed to resolve showed "; try again later"; a 422 with no reason (`not-a-link`) kept the general message;
       never a request that plays audio
 
 ## Open questions
