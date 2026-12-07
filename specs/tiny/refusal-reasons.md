@@ -71,9 +71,11 @@ state restored, no routes or open playback devices left.
 
 - `OUTPUT_UNREACHABLE` (`play` to `bathroom`, enabled for the test) and `STOPPED_BY_COMMAND` (a newer
   `play` on `office`): exit 14. The first build appended the hint to a `detail` that already said it
-  (`...retry.; retrying...`); requirement 1 was changed for this. Not re-run live after the change.
+  (`...retry.; retrying...`); requirement 1 was changed for this.
 - `ROUTE_NOT_LIVE` (`transfer` of a starting route) and `ROUTE_ENDED` (`transfer` of a short
   `piper-local` announcement): exit 14, `detail` and hint.
+- All four were re-run the same day on the changed build (`9e56c1b`): exit 14, the first two printed the
+  hub's `detail` alone and the other two `detail` and hint.
 
 ## Open questions
 
