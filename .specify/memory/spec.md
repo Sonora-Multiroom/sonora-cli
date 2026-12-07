@@ -1,5 +1,7 @@
 # Main Project Specification
 
+> **Revision**: 2026-12-06 — tinyspec play-failure-reason: FR-233, FR-234, SC-082, AS-073 (a hint for a link that could not be resolved).
+
 > **Revision history**: the per-feature record of what each archival added (user stories, FR, SC and AS ranges, entities, edge cases) lives in [changelog.md](changelog.md). This spec's IDs are stable: no entry was renumbered. The exceptions that change how to read it are below.
 >
 > **Retired IDs** (removed by 007-refactor-cli-commands, on the user's confirmation; never reused): FR-015, FR-023, FR-033, FR-042, FR-049, FR-050, FR-051, FR-052, AS-012. Replacements: FR-060 for FR-015, FR-023, FR-033 and FR-042; FR-067 for FR-050 and FR-052; none for FR-049, FR-051 and AS-012. Success criteria SC-006, SC-008 to SC-015 and SC-017 to SC-020 were folded into SC-001, SC-005 and SC-007, which now cover outputs, inputs, routes and groups together (SC-016 and SC-021 stay).
@@ -1147,6 +1149,8 @@ An operator wants an input they play often, a stream or a file, to still be ther
 - **FR-230**: A `409` from `create inputs` or `keep inputs` with reason `INPUT_UNPLAYABLE`, `INPUT_ID_TAKEN` or `INPUT_STORE_FULL` MUST print a short CLI message in place of the hub's detail and keep the conflict exit code (`14`, FR-137): `INPUT_UNPLAYABLE` says the input's link is not playable now, perhaps because its extension is not running, and to retry once it is; `INPUT_ID_TAKEN` says an input with that identifier already exists; `INPUT_STORE_FULL` says the store of kept inputs is full and a kept input must be deleted first. A 409 with any other reason, or none, stays a generic conflict that shows the hub's detail, or a generic conflict message when the hub gives none. [Source: .specify/archive/tiny/2026-11-22-stored-inputs/stored-inputs.md -> Requirement 3]
 - **FR-231**: The YAML of an input record, for `get`, `list`, `create`, `rename`, `enable`, `disable` and `keep` alike, MUST show `origin`, `playable`, and `unplayableReason` when the hub gives one. An empty `origin`, from a hub older than 0.1.35, MUST be omitted. The JSON output MUST be unchanged. [Source: .specify/archive/tiny/2026-11-22-stored-inputs/stored-inputs.md -> Requirement 4]
 - **FR-232**: The help text MUST list `keep inputs/<input-id>` and the `--persistent` flag of `create`, and the README MUST document both. No other command's behaviour changes. [Source: .specify/archive/tiny/2026-11-22-stored-inputs/stored-inputs.md -> Requirement 5]
+- **FR-233**: A `422` from `play` or `route` that carries a `reason` for a link that could not be resolved (HUB-042, API 0.1.36) MUST print the hub's `detail` as received, followed by a hint: `INVALID_INPUT` or `UNSUPPORTED_RESOURCE` "correct the link"; `PRIVATE_RESOURCE` or `BLOCKED_RESOURCE` "this link cannot be played"; `UPSTREAM_AUTH_FAILED`, `UPSTREAM_UNAVAILABLE` or `UPSTREAM_PROTOCOL_ERROR` "try again later". The exit code stays `8`; the `--json` output and the `409` handling are unchanged. [Source: .specify/archive/tiny/2026-12-06-play-failure-reason/play-failure-reason.md]
+- **FR-234**: A `422` with an unknown `reason` or none MUST keep the general message with no hint, and exit `8`. The public `hub` package MUST export a constant for each of the seven reasons of FR-233. [Source: .specify/archive/tiny/2026-12-06-play-failure-reason/play-failure-reason.md]
 
 ### Key Entities
 
@@ -1344,6 +1348,7 @@ An operator wants an input they play often, a stream or a file, to still be ther
 - **SC-079**: Each other failure listed in the acceptance scenarios and edge cases gives a distinct message and a non-zero exit code, covered by an automated test. [Source: .specify/archive/014-radio-station-search/spec.md -> SC-006]
 - **SC-080**: A `create` with `--persistent` and `--auto-remove` sends no request to the hub, and a `create` without `--persistent` sends the same body as before; verified by contract tests against a test hub that records each request. [Source: .specify/archive/tiny/2026-11-22-stored-inputs/stored-inputs.md -> Requirement 1]
 - **SC-081**: Each of the three new input 409 reasons gives a message that differs from the generic conflict and exits `14`, and an unknown reason still exits `14` as a generic conflict; verified by automated tests. [Source: .specify/archive/tiny/2026-11-22-stored-inputs/stored-inputs.md -> Requirement 3]
+- **SC-082**: Each of the seven resolution reasons gives its hint on `play` and on `route`, and an unknown or missing reason gives none; all exit `8`; verified by automated tests. [Source: .specify/archive/tiny/2026-12-06-play-failure-reason/play-failure-reason.md]
 
 ## Assumptions
 
@@ -1434,3 +1439,4 @@ An operator wants an input they play often, a stream or a file, to still be ther
 - **AS-070**: the backlog's `--all` (follow every page, drop repeated UUIDs) is out of scope. Its use, listing everything to `grep` it, is what the name filter already does in one request; paging stays available through `--offset`, and a Go caller pages with the `hub` package. [Source: .specify/archive/014-radio-station-search/spec.md -> "No fetch-all"]
 - **AS-071**: follow this feature as separate work. [Source: .specify/archive/014-radio-station-search/spec.md -> "Releasing a tag and adding the tools to sonora-mcp"]
 - **AS-072**: the hub decides what is kept and whether a kept input can play. The CLI sends `persistent`, shows `origin`, `playable` and `unplayableReason`, and reports the hub's refusals; it does not check the store, the extension list or the 200-input cap itself. [Source: .specify/archive/tiny/2026-11-22-stored-inputs/stored-inputs.md -> "What"]
+- **AS-073**: `api/openapi.json` is the hub's 0.1.36 document. [Source: .specify/archive/tiny/2026-12-06-play-failure-reason/play-failure-reason.md]

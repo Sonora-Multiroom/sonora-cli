@@ -2,6 +2,12 @@
 
 ## Merged Features Log
 
+### Adopt the play failure reason (HUB-042, API 0.1.36) — archived 2026-12-07
+**Tinyspec:** .specify/archive/tiny/2026-12-06-play-failure-reason/play-failure-reason.md
+**Implemented:** 2026-12-06
+
+A 422 from `play` or `route` for a link that could not be resolved now ends with a hint (correct the link, cannot be played, try again later); the exit code stays `8`. Adds FR-233–FR-234, SC-082 and AS-073. Released in v0.4.3.
+
 ### Persistent Inputs (`create inputs/<id> --persistent`, `keep inputs/<id>`, origin and playability) — archived 2026-11-24
 **Tinyspec:** .specify/archive/tiny/2026-11-22-stored-inputs/stored-inputs.md
 **Implemented:** 2026-11-22
