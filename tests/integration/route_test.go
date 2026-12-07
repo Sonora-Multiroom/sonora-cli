@@ -1032,3 +1032,31 @@ func TestRoute_NoJoinMode_FieldAbsent(t *testing.T) {
 		t.Errorf("expected joinMode omitted from request body, got: %+v", m.routesRequest)
 	}
 }
+
+// HUB-044: none of these refusals is retried, and each says what to do.
+func TestRouteTransfer_NewRefusalsNotRetried(t *testing.T) {
+	cases := map[string]string{
+		"OUTPUT_UNREACHABLE": "retrying will not help",
+		"ROUTE_ENDED":        "start it again if still wanted",
+		"ROUTE_NOT_LIVE":     "retry once the route is live",
+		"STOPPED_BY_COMMAND": "retrying could undo that command",
+	}
+	for reason, hint := range cases {
+		t.Run(reason, func(t *testing.T) {
+			res, m, _ := transferAfterTransient(t, 0, func(m *mockRouteHub) {
+				m.transferStatus = http.StatusConflict
+				m.transferBody = map[string]any{"title": "Conflict", "detail": "The transfer was refused", "reason": reason}
+			})
+
+			if res.exitCode != 14 {
+				t.Fatalf("exit code = %d, want 14; stderr: %s", res.exitCode, res.stderr)
+			}
+			if !strings.Contains(res.stderr, "The transfer was refused; ") || !strings.Contains(res.stderr, hint) {
+				t.Errorf("expected the detail and the hint, got:\n%s", res.stderr)
+			}
+			if got := atomic.LoadInt32(&m.transferRequests); got != 1 {
+				t.Errorf("expected exactly 1 transfer request, got %d", got)
+			}
+		})
+	}
+}

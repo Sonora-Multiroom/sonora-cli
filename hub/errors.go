@@ -83,14 +83,16 @@ type APIError struct {
 	StatusCode int
 	Title      string
 	Detail     string
-	// Reason says why the hub refused a route (409 from CreateRoute,
-	// TransferRoute or Playback): one of INPUT_DISABLED, OUTPUT_DISABLED,
-	// GROUP_DISABLED, ALL_MEMBERS_DISABLED, ROUTE_LIMIT_REACHED,
-	// INPUT_ALREADY_ON_OUTPUT or ROUTE_CHANGING_OUTPUTS. The last one, from
-	// TransferRoute only, is transient (see ReasonRouteChangingOutputs and
-	// IsTransientConflict); the others clear only when the state changes. The
-	// hub may add reasons; treat an unknown one as a generic conflict. Empty on
-	// every other error.
+	// Reason says why the hub refused or failed a request. On a 409 from
+	// CreateRoute, TransferRoute or Playback it is one of INPUT_DISABLED,
+	// OUTPUT_DISABLED, GROUP_DISABLED, ALL_MEMBERS_DISABLED,
+	// ROUTE_LIMIT_REACHED, INPUT_ALREADY_ON_OUTPUT, ROUTE_CHANGING_OUTPUTS,
+	// ReasonOutputUnreachable, ReasonRouteEnded, ReasonRouteNotLive or
+	// ReasonStoppedByCommand. Only ROUTE_CHANGING_OUTPUTS, from TransferRoute,
+	// may be retried automatically (see IsTransientConflict). Kept inputs and
+	// links that could not be resolved have reasons of their own, listed as
+	// constants. The hub may add reasons; treat an unknown one as a generic
+	// failure of that status. Empty when the hub gives none.
 	Reason string
 	// OutputID names the first output that failed an output-level check of a
 	// route refusal. Empty for INPUT_DISABLED, GROUP_DISABLED,
@@ -125,6 +127,23 @@ const (
 	ReasonInputStoreFull = "INPUT_STORE_FULL"
 )
 
+// The 409 reasons HUB-044 (hub 0.1.37) added for a request the hub refused or
+// could not apply. None of them may be retried automatically.
+const (
+	// ReasonOutputUnreachable: the output addresses a channel its sound card
+	// cannot open. Only a change to the hub's configuration and a restart clear it.
+	ReasonOutputUnreachable = "OUTPUT_UNREACHABLE"
+	// ReasonRouteEnded: the route's source ended while it was transferred or
+	// joined. Start it again if it is still wanted.
+	ReasonRouteEnded = "ROUTE_ENDED"
+	// ReasonRouteNotLive: a transfer of a route that is still starting. The
+	// caller may retry once the route is live.
+	ReasonRouteNotLive = "ROUTE_NOT_LIVE"
+	// ReasonStoppedByCommand: another command stopped or replaced the request. A
+	// retry could undo that command.
+	ReasonStoppedByCommand = "STOPPED_BY_COMMAND"
+)
+
 // The 422 reasons HUB-042 (hub 0.1.36) added for a link that could not be
 // resolved, on play and on a route start. A 422 without a reason, or with a
 // value not listed here, is a general failure.
@@ -157,6 +176,22 @@ func resolutionHint(reason string) string {
 		return "this link cannot be played"
 	case ReasonUpstreamAuthFailed, ReasonUpstreamUnavailable, ReasonUpstreamProtocolError:
 		return "try again later"
+	}
+	return ""
+}
+
+// refusalHint is what a person can do about a 409 with one of the HUB-044
+// reasons; it is empty for any other reason.
+func refusalHint(reason string) string {
+	switch reason {
+	case ReasonOutputUnreachable:
+		return "retrying will not help until the hub's configuration changes and it restarts"
+	case ReasonRouteEnded:
+		return "start it again if still wanted"
+	case ReasonRouteNotLive:
+		return "retry once the route is live"
+	case ReasonStoppedByCommand:
+		return "a newer command stopped or replaced it; retrying could undo that command"
 	}
 	return ""
 }
@@ -273,6 +308,12 @@ func ClassifyError(err error) (class ErrorClass, friendlyMsg string) {
 				return ClassConflict, "an input with that id already exists"
 			case ReasonInputStoreFull:
 				return ClassConflict, "the hub's store of kept inputs is full; delete a kept input first"
+			}
+			if hint := refusalHint(apiErr.Reason); hint != "" {
+				if msg == "" {
+					msg = "the hub refused the request"
+				}
+				return ClassConflict, msg + "; " + hint
 			}
 			if msg == "" {
 				msg = conflictMessage
