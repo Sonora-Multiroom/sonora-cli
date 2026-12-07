@@ -24,7 +24,9 @@ Origin: backlog `play-failure-reason.md`; contract `sonora-multiroom/docs/api/er
 
 ## Requirements
 
-1. A 409 from `play`, `route` or `transfer` prints the hub's `detail`, then `; ` and the hint:
+1. A 409 from `play`, `route` or `transfer` prints the hub's `detail`. For `ROUTE_ENDED` and
+   `ROUTE_NOT_LIVE` it adds `; ` and the hint. For the other two the hub's `detail` already says what to
+   do, so the hint is used only when there is no `detail`:
    - `OUTPUT_UNREACHABLE`: "retrying will not help until the hub's configuration changes and it restarts"
    - `ROUTE_ENDED`: "start it again if still wanted"
    - `ROUTE_NOT_LIVE`: "retry once the route is live"
@@ -61,6 +63,17 @@ This amends FR-137 ("the hub's `detail` alone") for these four reasons.
 - [x] All tasks checked off
 - [x] Tests pass, no lint errors
 - [x] No live request that plays audio or changes a speaker without the owner's permission
+
+## Live verification (2026-12-07, hub 0.1.37)
+
+Run with the owner's permission, `office` and `kitchen` at volume 10; volumes and `bathroom`'s disabled
+state restored, no routes or open playback devices left.
+
+- `OUTPUT_UNREACHABLE` (`play` to `bathroom`, enabled for the test) and `STOPPED_BY_COMMAND` (a newer
+  `play` on `office`): exit 14. The first build appended the hint to a `detail` that already said it
+  (`...retry.; retrying...`); requirement 1 was changed for this. Not re-run live after the change.
+- `ROUTE_NOT_LIVE` (`transfer` of a starting route) and `ROUTE_ENDED` (`transfer` of a short
+  `piper-local` announcement): exit 14, `detail` and hint.
 
 ## Open questions
 

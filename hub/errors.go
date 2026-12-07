@@ -309,6 +309,10 @@ func ClassifyError(err error) (class ErrorClass, friendlyMsg string) {
 			case ReasonInputStoreFull:
 				return ClassConflict, "the hub's store of kept inputs is full; delete a kept input first"
 			}
+			// The hub's detail for these two already says not to retry and why.
+			if apiErr.Detail != "" && (apiErr.Reason == ReasonOutputUnreachable || apiErr.Reason == ReasonStoppedByCommand) {
+				return ClassConflict, apiErr.Detail
+			}
 			if hint := refusalHint(apiErr.Reason); hint != "" {
 				if msg == "" {
 					msg = "the hub refused the request"

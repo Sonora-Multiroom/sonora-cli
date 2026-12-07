@@ -1033,13 +1033,14 @@ func TestRoute_NoJoinMode_FieldAbsent(t *testing.T) {
 	}
 }
 
-// HUB-044: none of these refusals is retried, and each says what to do.
+// HUB-044: none of these refusals is retried. The hub's detail for two of them
+// already says what to do, so nothing is added to it.
 func TestRouteTransfer_NewRefusalsNotRetried(t *testing.T) {
 	cases := map[string]string{
-		"OUTPUT_UNREACHABLE": "retrying will not help",
-		"ROUTE_ENDED":        "start it again if still wanted",
-		"ROUTE_NOT_LIVE":     "retry once the route is live",
-		"STOPPED_BY_COMMAND": "retrying could undo that command",
+		"OUTPUT_UNREACHABLE": "",
+		"ROUTE_ENDED":        "; start it again if still wanted",
+		"ROUTE_NOT_LIVE":     "; retry once the route is live",
+		"STOPPED_BY_COMMAND": "",
 	}
 	for reason, hint := range cases {
 		t.Run(reason, func(t *testing.T) {
@@ -1051,8 +1052,8 @@ func TestRouteTransfer_NewRefusalsNotRetried(t *testing.T) {
 			if res.exitCode != 14 {
 				t.Fatalf("exit code = %d, want 14; stderr: %s", res.exitCode, res.stderr)
 			}
-			if !strings.Contains(res.stderr, "The transfer was refused; ") || !strings.Contains(res.stderr, hint) {
-				t.Errorf("expected the detail and the hint, got:\n%s", res.stderr)
+			if want := "error: The transfer was refused" + hint + " (hub URL: "; !strings.HasPrefix(res.stderr, want) {
+				t.Errorf("stderr = %q, want it to start with %q", res.stderr, want)
 			}
 			if got := atomic.LoadInt32(&m.transferRequests); got != 1 {
 				t.Errorf("expected exactly 1 transfer request, got %d", got)

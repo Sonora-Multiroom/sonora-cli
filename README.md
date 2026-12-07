@@ -348,7 +348,7 @@ it upper-cased; any other value is a usage error (exit 2) and sends nothing. Joi
 | 11 | input not found (route commands) |
 | 12 | target not found (route commands, including TTS `TARGET_NOT_FOUND`) |
 | 13 | TTS not available — the hub's TTS extension isn't installed, active, or hub-version-compatible |
-| 14 | the hub refused for its current state (409), e.g. a disabled input, output or group, a route limit, or an input already on the output — change that state and retry; a refusal because a route is still adding an output clears by itself, and `transfer` retries it for a moment. For an unreachable output, an ended route, a route that is not live yet, or a request stopped by another command, the message ends with what to do; do not retry these blindly (HUB-044) |
+| 14 | the hub refused for its current state (409), e.g. a disabled input, output or group, a route limit, or an input already on the output — change that state and retry; a refusal because a route is still adding an output clears by itself, and `transfer` retries it for a moment. For an unreachable output, an ended route, a route that is not live yet, or a request stopped by another command, the message says what to do; do not retry these blindly (HUB-044) |
 | 15 | radio is not available — the hub's radio extension isn't installed, active, or new enough to search |
 
 ## Configuration
