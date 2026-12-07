@@ -1,5 +1,7 @@
 # Main Implementation Plan
 
+> **Revision**: 2026-12-06 — tinyspec play-failure-reason: resolution reasons and hints in `hub/errors.go`, API document 0.1.36.
+
 > **Revision history**: the per-feature record of what each archival changed in this plan lives in [changelog.md](changelog.md).
 
 ## Summary
@@ -129,7 +131,7 @@ hub/                           # (010) PUBLIC package, moved from internal/hub �
 │   ├── groups.go                  # NEW (005): ListGroups(ctx, client, baseURL, includeDisabled) — GET /api/v2/groups; GetGroup(ctx, client, baseURL, groupID) — GET /api/v2/groups/{groupId}
 │   ├── play.go                    # NEW (006): PlaybackRequest, PlaybackResponse, Playback; 007 replaced ResolveTarget with a per-type existence check (the path prefix already fixes the target type); 011 added `PlaybackResponse.DisplayName`
 │   ├── chimes.go                  # (HUB-040) Chime, ListChimes, ChimeNone: GET /api/v2/chimes; the `chime` and `defaultChime` fields are on the Output, Group and Input records
-│   └── errors.go                  # Error classification: usage / hub / network / not found (NotFoundError {Resource, ID}, ClassNotFound); 007 removed ClassAmbiguous and AmbiguousTargetError (exit 7); decode-route-refusals-409 added `APIError.Reason`/`OutputID` and `ClassConflict` (exit 14); 011 added `ReasonRouteChangingOutputs`, `IsTransientConflict` and the transient-refusal message; stored-inputs adds `ReasonInputUnplayable`, `ReasonInputIDTaken`, `ReasonInputStoreFull` and their messages
+│   └── errors.go                  # Error classification: usage / hub / network / not found (NotFoundError {Resource, ID}, ClassNotFound); 007 removed ClassAmbiguous and AmbiguousTargetError (exit 7); decode-route-refusals-409 added `APIError.Reason`/`OutputID` and `ClassConflict` (exit 14); 011 added `ReasonRouteChangingOutputs`, `IsTransientConflict` and the transient-refusal message; stored-inputs adds `ReasonInputUnplayable`, `ReasonInputIDTaken`, `ReasonInputStoreFull` and their messages; play-failure-reason adds the seven resolution reason constants and the hint on a 422
 api/                           # (010) PUBLIC package: spec.go, go:embed of api/openapi.json (api.Spec)
 
 internal/
@@ -238,6 +240,8 @@ The hub info and warm-up (013) add `hub/info.go` (`GetInfo`, `Info`, `InfoNotOff
 [Source: .specify/archive/013-info-and-tts-warm/plan.md -> "Source Code (repository root)"]
 
 Radio search and browse (014) adds `hub/radio.go` (the `Radio*` types, `SearchStations`, `Station`, `Countries`, `Languages`, `Tags`, `RadioTimeout`, `RadioNotOfferedError`), `internal/cli/radio` (`RunSearch`, `RunGetStation`, `RunCountries`, `RunLanguages`, `RunTags`, `ReportError`) and `internal/render/radio.go`. `hub/extensions.go` gains `diagnoseExtension` (the inventory walk, shared with TTS), `DiagnoseRadioUnavailable` and `RadioUnavailableError`; `hub/tts.go` keeps `TTSDiagnosis` as a deprecated alias of `ExtensionDiagnosis`; `hub/errors.go` gains the radio branches of `ClassifyError` and `ClassRadioUnavailable`; `internal/cli/exitcode` maps it to 15; `cmd/sonora/main.go` gains the `search` verb and the radio nouns. [Source: .specify/archive/014-radio-station-search/plan.md -> "Source Code (repository root)"; .specify/archive/014-radio-station-search/research.md -> R6]
+
+The play failure reason (HUB-042) changes `hub/errors.go` only on the code side: `hub/play.go` and `hub/routes.go` already decode `reason` into `APIError` on a 422, and `ClassifyError` adds the hint while keeping `ClassRouteFailed`. `api/openapi.json` moves to 0.1.36. [Source: .specify/archive/tiny/2026-12-06-play-failure-reason/play-failure-reason.md]
 
 ## Configuration
 
@@ -417,3 +421,5 @@ The hub info and warm-up (013) add contract tests `tests/contract/info_test.go` 
 [Source: .specify/archive/013-info-and-tts-warm/plan.md -> "Project Structure"; .specify/archive/013-info-and-tts-warm/verification.md -> "Live check, warm and cache round trip"]
 
 Radio search and browse (014): contract tests in `tests/contract/radio_test.go` against test servers shaped from `api/openapi.json`, with fixture keys checked against `api.Spec`; unit tests for the radio YAML and JSON rendering (every field present, absent fields as `null`, escaped catalogue text) and for the radio failure report (each not-offered reason and its exit code); integration tests in `tests/integration/radio_test.go` for each command's exit codes. The read-only live run on `multiroom.lan` is recorded in the feature's verification.md. [Source: .specify/archive/014-radio-station-search/plan.md -> "Testing"; .specify/archive/014-radio-station-search/verification.md -> "Live run on `multiroom.lan` (T040, 2026-11-21, read-only)"]
+
+Play failure reason: contract tests in `tests/contract/play_failure_reason_test.go` cover `play` and `route` with each of the seven reasons, an unknown one, none, and an empty `detail`. [Source: .specify/archive/tiny/2026-12-06-play-failure-reason/play-failure-reason.md]

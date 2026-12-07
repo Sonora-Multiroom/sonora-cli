@@ -10,7 +10,7 @@
       "name": "AGPL-3.0",
       "url": "https://www.gnu.org/licenses/agpl-3.0.html"
     },
-    "version": "0.1.36"
+    "version": "0.1.37"
   },
   "servers": [
     {
@@ -1006,7 +1006,7 @@
             }
           },
           "409": {
-            "description": "Route not admitted: the input, output or group is disabled, every member of the group is disabled, the output is at its route limit, or the input already plays there. The body carries a reason (INPUT_DISABLED, OUTPUT_DISABLED, GROUP_DISABLED, ALL_MEMBERS_DISABLED, ROUTE_LIMIT_REACHED, INPUT_ALREADY_ON_OUTPUT); outputId is present only for output-level reasons. Fix the state and retry",
+            "description": "Route not admitted or not applied. The body carries a reason: INPUT_DISABLED, OUTPUT_DISABLED, GROUP_DISABLED, ALL_MEMBERS_DISABLED (the input, the output, the group or every member of it is disabled); ROUTE_LIMIT_REACHED (the output holds the most routes it may); INPUT_ALREADY_ON_OUTPUT (the input already plays there); ROUTE_CHANGING_OUTPUTS (a transfer while the route is still adding an output; clears by itself within moments); INPUT_UNPLAYABLE (a stored input whose extension is not loaded); OUTPUT_UNREACHABLE (the output addresses a channel its sound card cannot open: do not retry, only a configuration change and a restart clear it; nothing was stopped); ROUTE_ENDED (the route ended while the request was handled: look at the routes again); ROUTE_NOT_LIVE (the route is still starting: retry once it is live); STOPPED_BY_COMMAND (a command stopped the route while it started: do not retry, a retry could undo a newer command). outputId is present only for the reasons that name an output: it is absent for INPUT_DISABLED, INPUT_UNPLAYABLE, GROUP_DISABLED, ROUTE_CHANGING_OUTPUTS, and for an OUTPUT_DISABLED that answers a target disabled while it opened. The request was valid and the current state refused it: a client never retries a 409 by itself, except ROUTE_CHANGING_OUTPUTS, and shows any other reason, an unknown one too, to the person",
             "content": {
               "application/json": {
                 "schema": {
@@ -1102,7 +1102,7 @@
             }
           },
           "404": {
-            "description": "Route or target not found",
+            "description": "Route or target not found, or the route ended before the transfer began",
             "content": {
               "application/json": {
                 "schema": {
@@ -1112,7 +1112,7 @@
             }
           },
           "409": {
-            "description": "Route not admitted: the input, output or group is disabled, every member of the group is disabled, the output is at its route limit, or the input already plays there, or the route is still adding an output that was just enabled. The body carries a reason (INPUT_DISABLED, OUTPUT_DISABLED, GROUP_DISABLED, ALL_MEMBERS_DISABLED, ROUTE_LIMIT_REACHED, INPUT_ALREADY_ON_OUTPUT, ROUTE_CHANGING_OUTPUTS); outputId is present only for output-level reasons. Fix the state and retry; ROUTE_CHANGING_OUTPUTS clears by itself within moments",
+            "description": "Route not admitted or not applied. The body carries a reason: INPUT_DISABLED, OUTPUT_DISABLED, GROUP_DISABLED, ALL_MEMBERS_DISABLED (the input, the output, the group or every member of it is disabled); ROUTE_LIMIT_REACHED (the output holds the most routes it may); INPUT_ALREADY_ON_OUTPUT (the input already plays there); ROUTE_CHANGING_OUTPUTS (a transfer while the route is still adding an output; clears by itself within moments); INPUT_UNPLAYABLE (a stored input whose extension is not loaded); OUTPUT_UNREACHABLE (the output addresses a channel its sound card cannot open: do not retry, only a configuration change and a restart clear it; nothing was stopped); ROUTE_ENDED (the route ended while the request was handled: look at the routes again); ROUTE_NOT_LIVE (the route is still starting: retry once it is live); STOPPED_BY_COMMAND (a command stopped the route while it started: do not retry, a retry could undo a newer command). outputId is present only for the reasons that name an output: it is absent for INPUT_DISABLED, INPUT_UNPLAYABLE, GROUP_DISABLED, ROUTE_CHANGING_OUTPUTS, and for an OUTPUT_DISABLED that answers a target disabled while it opened. The request was valid and the current state refused it: a client never retries a 409 by itself, except ROUTE_CHANGING_OUTPUTS, and shows any other reason, an unknown one too, to the person",
             "content": {
               "application/json": {
                 "schema": {
@@ -1184,7 +1184,7 @@
             }
           },
           "409": {
-            "description": "Route not admitted: the input, output or group is disabled, every member of the group is disabled, the output is at its route limit, or the input already plays there. The body carries a reason (INPUT_DISABLED, OUTPUT_DISABLED, GROUP_DISABLED, ALL_MEMBERS_DISABLED, ROUTE_LIMIT_REACHED, INPUT_ALREADY_ON_OUTPUT); outputId is present only for output-level reasons. Fix the state and retry",
+            "description": "Route not admitted or not applied. The body carries a reason: INPUT_DISABLED, OUTPUT_DISABLED, GROUP_DISABLED, ALL_MEMBERS_DISABLED (the input, the output, the group or every member of it is disabled); ROUTE_LIMIT_REACHED (the output holds the most routes it may); INPUT_ALREADY_ON_OUTPUT (the input already plays there); ROUTE_CHANGING_OUTPUTS (a transfer while the route is still adding an output; clears by itself within moments); INPUT_UNPLAYABLE (a stored input whose extension is not loaded); OUTPUT_UNREACHABLE (the output addresses a channel its sound card cannot open: do not retry, only a configuration change and a restart clear it; nothing was stopped); ROUTE_ENDED (the route ended while the request was handled: look at the routes again); ROUTE_NOT_LIVE (the route is still starting: retry once it is live); STOPPED_BY_COMMAND (a command stopped the route while it started: do not retry, a retry could undo a newer command). outputId is present only for the reasons that name an output: it is absent for INPUT_DISABLED, INPUT_UNPLAYABLE, GROUP_DISABLED, ROUTE_CHANGING_OUTPUTS, and for an OUTPUT_DISABLED that answers a target disabled while it opened. The request was valid and the current state refused it: a client never retries a 409 by itself, except ROUTE_CHANGING_OUTPUTS, and shows any other reason, an unknown one too, to the person",
             "content": {
               "application/json": {
                 "schema": {
@@ -1194,7 +1194,7 @@
             }
           },
           "422": {
-            "description": "Route creation failed. When the link could not be resolved, the body carries a reason (INVALID_INPUT, UNSUPPORTED_RESOURCE, PRIVATE_RESOURCE, BLOCKED_RESOURCE, UPSTREAM_AUTH_FAILED, UPSTREAM_UNAVAILABLE, UPSTREAM_PROTOCOL_ERROR) and the detail ends with a short explanation. A newer replacing playback requested after this one also answers 422, with no reason",
+            "description": "Route creation failed. When the link could not be resolved, the body carries a reason (INVALID_INPUT, UNSUPPORTED_RESOURCE, PRIVATE_RESOURCE, BLOCKED_RESOURCE, UPSTREAM_AUTH_FAILED, UPSTREAM_UNAVAILABLE, UPSTREAM_PROTOCOL_ERROR) and the detail ends with a short explanation. A replacing playback requested after this one answers 409 STOPPED_BY_COMMAND, not 422",
             "content": {
               "application/json": {
                 "schema": {
@@ -2793,7 +2793,7 @@
               "string",
               "null"
             ],
-            "description": "Why a request was refused with 409, or why a link could not be played with 422; present on route admission, input errors and failed link resolution. For 422: INVALID_INPUT: the link is malformed. UNSUPPORTED_RESOURCE: nothing can play that kind of link. PRIVATE_RESOURCE: the content is private. BLOCKED_RESOURCE: the content is blocked, for example by region. UPSTREAM_AUTH_FAILED: the service refused the hub's credentials. UPSTREAM_UNAVAILABLE: the service could not be reached. UPSTREAM_PROTOCOL_ERROR: the service answered something the hub did not understand. For 409: ROUTE_LIMIT_REACHED: a target output already holds the most routes it may. INPUT_ALREADY_ON_OUTPUT: the input already plays on a target output through another route. INPUT_DISABLED: the input is disabled. OUTPUT_DISABLED: the target output is disabled. GROUP_DISABLED: the target group is disabled. ALL_MEMBERS_DISABLED: every member of the target group is disabled. ROUTE_CHANGING_OUTPUTS: the route is still adding an output, so it cannot be transferred yet; transient, retry shortly. INPUT_UNPLAYABLE: the stored input's link has no handler or resolver, for example because its extension is not running; retry once it is back. INPUT_ID_TAKEN: another input, configured, kept, unplayable or unreadable in the store, already has the id. INPUT_STORE_FULL: the store already keeps the most inputs it may. More reasons may be added: treat an unknown one as a generic conflict.",
+            "description": "Why a request was refused with 409, or why a link could not be played with 422; present on route admission, input errors, a route that ended or was stopped, and failed link resolution. For 422: INVALID_INPUT: the link is malformed. UNSUPPORTED_RESOURCE: nothing can play that kind of link. PRIVATE_RESOURCE: the content is private. BLOCKED_RESOURCE: the content is blocked, for example by region. UPSTREAM_AUTH_FAILED: the service refused the hub's credentials. UPSTREAM_UNAVAILABLE: the service could not be reached. UPSTREAM_PROTOCOL_ERROR: the service answered something the hub did not understand. For 409: ROUTE_LIMIT_REACHED: a target output already holds the most routes it may. INPUT_ALREADY_ON_OUTPUT: the input already plays on a target output through another route. INPUT_DISABLED: the input is disabled. OUTPUT_DISABLED: the target output is disabled. GROUP_DISABLED: the target group is disabled. ALL_MEMBERS_DISABLED: every member of the target group is disabled. ROUTE_CHANGING_OUTPUTS: the route is still adding an output, so it cannot be transferred yet; transient, retry shortly. INPUT_UNPLAYABLE: the stored input's link has no handler or resolver, for example because its extension is not running; retry once it is back. INPUT_ID_TAKEN: another input, configured, kept, unplayable or unreadable in the store, already has the id. INPUT_STORE_FULL: the store already keeps the most inputs it may. OUTPUT_UNREACHABLE: the target output addresses a channel its sound card cannot open; do not retry, only a configuration change and a restart clear it; nothing was stopped. ROUTE_ENDED: the route ended while the request was being handled (a transfer of a route in its last moment, or a shared source that ended while the route joined it); look at the routes again, the request did nothing. ROUTE_NOT_LIVE: the route is still starting, so it cannot be transferred yet; retry once it is live, never automatically. STOPPED_BY_COMMAND: a command stopped the route while it was starting (a newer play, a stop, or its input or output being disabled); do not retry, a retry could undo a newer command. More reasons may be added: treat an unknown one as a generic conflict.",
             "examples": [
               "ROUTE_LIMIT_REACHED"
             ]
@@ -2803,7 +2803,7 @@
               "string",
               "null"
             ],
-            "description": "The first output that failed the admission check; present only on route admission errors, and absent for INPUT_DISABLED, INPUT_UNPLAYABLE, GROUP_DISABLED and ROUTE_CHANGING_OUTPUTS",
+            "description": "The first output that failed the admission check; present only on route admission errors, and absent for INPUT_DISABLED, INPUT_UNPLAYABLE, GROUP_DISABLED and ROUTE_CHANGING_OUTPUTS, and for an OUTPUT_DISABLED that answers a transfer target disabled while it opened (an output or a group); for OUTPUT_UNREACHABLE it names the output that cannot open",
             "examples": [
               "kitchen"
             ]
